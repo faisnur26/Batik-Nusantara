@@ -5,12 +5,14 @@ import android.content.Intent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
+import java.text.NumberFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -38,12 +40,12 @@ public class OrderHistoryAdapter extends RecyclerView.Adapter<OrderHistoryAdapte
     public void onBindViewHolder(@NonNull OrderViewHolder holder, int position) {
         Order order = orderList.get(position);
 
-        // Format order ID
-        holder.tvOrderId.setText(String.format("ORDER #%d", order.getOrderId()));
+        // Trans ID
+        holder.tvOrderId.setText("Trans ID : " + order.getOrderId());
 
-        // Format date
+        // Tanggal
         SimpleDateFormat inputFormat = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
-        SimpleDateFormat outputFormat = new SimpleDateFormat("dd MMM yyyy", Locale.getDefault());
+        SimpleDateFormat outputFormat = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
         try {
             Date date = inputFormat.parse(order.getDate());
             holder.tvOrderDate.setText(outputFormat.format(date));
@@ -51,40 +53,60 @@ public class OrderHistoryAdapter extends RecyclerView.Adapter<OrderHistoryAdapte
             holder.tvOrderDate.setText(order.getDate());
         }
 
-        // Format total amount
-        holder.tvOrderTotal.setText(String.format(Locale.getDefault(), "Rp %,.0f", order.getTotal()));
+        // Total Bayar
+        NumberFormat formatter = NumberFormat.getCurrencyInstance(new Locale("id", "ID"));
+        String totalFormatted = formatter.format(order.getTotal()).replace("Rp", "Rp.").replace(",00", "");
+        holder.tvOrderTotal.setText("Total Bayar  " + totalFormatted);
 
-        // Set item count
-        holder.tvItemCount.setText(String.format(Locale.getDefault(), "%d items", order.getItemCount()));
+        // Metode Pembayaran
+        holder.tvOrderMethod.setText(order.getMetode());
 
-        // Set status
+        // Status
+        String statusText = "";
+        int statusColor = R.color.colorGray;
         switch (order.getStatus()) {
             case 0:
-                holder.tvOrderStatus.setText("Menunggu Pembayaran");
-                holder.tvOrderStatus.setTextColor(ContextCompat.getColor(context, R.color.colorWarning));
+                statusText = "Menunggu pembayaran";
+                statusColor = R.color.colorWarning;
                 break;
             case 1:
-                holder.tvOrderStatus.setText("Pembayaran Diterima");
-                holder.tvOrderStatus.setTextColor(ContextCompat.getColor(context, R.color.colorPrimary));
+                statusText = "Diproses";
+                statusColor = R.color.colorPrimary;
                 break;
             case 2:
-                holder.tvOrderStatus.setText("Pesanan Diproses");
-                holder.tvOrderStatus.setTextColor(ContextCompat.getColor(context, R.color.colorInfo));
+                statusText = "Selesai";
+                statusColor = R.color.colorSuccess;
                 break;
-            case 3:
-                holder.tvOrderStatus.setText("Pesanan Dikirim");
-                holder.tvOrderStatus.setTextColor(ContextCompat.getColor(context, R.color.colorSuccess));
-                break;
-            case 4:
-                holder.tvOrderStatus.setText("Pesanan Selesai");
-                holder.tvOrderStatus.setTextColor(ContextCompat.getColor(context, R.color.colorSuccessDark));
-                break;
-            default:
-                holder.tvOrderStatus.setText("Status Tidak Diketahui");
-                holder.tvOrderStatus.setTextColor(ContextCompat.getColor(context, R.color.colorGray));
+        }
+        holder.tvOrderStatus.setText("Status\n" + statusText);
+        holder.tvOrderStatus.setTextColor(ContextCompat.getColor(context, statusColor));
+
+        // Tampilkan tombol Upload Bukti Bayar jika Transfer dan belum dibayar
+        if (order.getMetode().equalsIgnoreCase("Transfer")) {
+            holder.btnUploadBukti.setVisibility(View.VISIBLE);
+
+            if (order.getStatus() == 0) {
+                // Jika belum dibayar, tombol aktif
+                holder.btnUploadBukti.setEnabled(true);
+                holder.btnUploadBukti.setAlpha(1f); // tombol terlihat normal
+                holder.btnUploadBukti.setOnClickListener(v -> {
+                    Intent intent = new Intent(context, OrderConfirmation.class);
+                    intent.putExtra("order_id", order.getOrderId());
+                    intent.putExtra("total_amount", order.getTotal());
+                    context.startActivity(intent);
+                });
+            } else {
+                // Jika status selain 0 (misal sudah selesai), nonaktifkan tombol
+                holder.btnUploadBukti.setEnabled(false);
+                holder.btnUploadBukti.setAlpha(0.5f); // agar terlihat abu dan tidak bisa ditekan
+                holder.btnUploadBukti.setOnClickListener(null); // hilangkan aksi klik
+            }
+        } else {
+            holder.btnUploadBukti.setVisibility(View.GONE);
         }
 
-        // Set click listener
+
+        // Klik item ke detail
         holder.itemView.setOnClickListener(v -> {
             Intent intent = new Intent(context, OrderDetail.class);
             intent.putExtra("order_id", order.getOrderId());
@@ -104,15 +126,17 @@ public class OrderHistoryAdapter extends RecyclerView.Adapter<OrderHistoryAdapte
     }
 
     static class OrderViewHolder extends RecyclerView.ViewHolder {
-        TextView tvOrderId, tvOrderDate, tvOrderTotal, tvItemCount, tvOrderStatus;
+        TextView tvOrderId, tvOrderDate, tvOrderTotal, tvOrderMethod, tvOrderStatus;
+        Button btnUploadBukti;
 
         public OrderViewHolder(@NonNull View itemView) {
             super(itemView);
             tvOrderId = itemView.findViewById(R.id.tvOrderId);
             tvOrderDate = itemView.findViewById(R.id.tvOrderDate);
             tvOrderTotal = itemView.findViewById(R.id.tvOrderTotal);
-            tvItemCount = itemView.findViewById(R.id.tvItemCount);
+            tvOrderMethod = itemView.findViewById(R.id.tvOrderMethod);
             tvOrderStatus = itemView.findViewById(R.id.tvOrderStatus);
+            btnUploadBukti = itemView.findViewById(R.id.btnUploadBukti);
         }
     }
 }

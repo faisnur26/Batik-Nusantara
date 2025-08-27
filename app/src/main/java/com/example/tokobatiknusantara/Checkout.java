@@ -10,6 +10,7 @@ import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.Spinner;
@@ -55,6 +56,7 @@ public class Checkout extends AppCompatActivity {
     private Button btnCheckout, btnCheckTax;
     private RadioGroup rgPaymentMethod;
     private TextView etFullName, etAddress, etPhoneNumber, etKodepos;
+    private ImageView btnBack;
 
     private List<OrderItem> orderItems;
 
@@ -104,12 +106,20 @@ public class Checkout extends AppCompatActivity {
         btnCheckTax = findViewById(R.id.btnCheckTax);
         tvEstimatedDelivery = findViewById(R.id.tvEstimatedDelivery);
 
-        etFullName = findViewById(R.id.tvFullName);
-        etAddress = findViewById(R.id.tvAddress);
-        etPhoneNumber = findViewById(R.id.tvPhoneNumber);
-        etKodepos = findViewById(R.id.tvkodepos);
+        btnBack = findViewById(R.id.btnBack);
+
+        etFullName = findViewById(R.id.etFullName);
+        etAddress = findViewById(R.id.etAddress);
+        etPhoneNumber = findViewById(R.id.etPhoneNumber);
+        etKodepos = findViewById(R.id.etKodepos);
 
         rgPaymentMethod = findViewById(R.id.rgPaymentMethod);
+
+        ImageView btnBack = findViewById(R.id.btnBack);
+        btnBack.setOnClickListener(v -> {
+            onBackPressed(); // atau finish();
+        });
+
 
         // Get user email from SharedPreferences
         SharedPreferences sharedPreferences = getSharedPreferences("user_session", Context.MODE_PRIVATE);
@@ -124,16 +134,15 @@ public class Checkout extends AppCompatActivity {
 
         // Set payment method listener
         rgPaymentMethod.setOnCheckedChangeListener((group, checkedId) -> {
-            RadioButton selectedRadioButton = findViewById(checkedId);
-            if (selectedRadioButton != null) {
-                selectedPaymentMethod = selectedRadioButton.getText().toString().equals("Cash On Delivery (COD)") ? "COD" : "Transfer Bank";
-                if (selectedPaymentMethod.equals("Transfer Bank")){
-                    getSelectedPaymentMethod = 1;
-                } else {
-                    getSelectedPaymentMethod = 0;
-                }
+            if (checkedId == R.id.rbTransfer) {
+                getSelectedPaymentMethod = 1;
+                selectedPaymentMethod = "Transfer Bank";
+            } else if (checkedId == R.id.rbCOD) {
+                getSelectedPaymentMethod = 0;
+                selectedPaymentMethod = "COD";
             }
         });
+
 
         // Get order items from intent
         SharedPreferences orderPrefs = getSharedPreferences("OrderPrefs", MODE_PRIVATE);
@@ -274,6 +283,7 @@ public class Checkout extends AppCompatActivity {
                 Toast.makeText(Checkout.this, "Keranjang belanja kosong", Toast.LENGTH_SHORT).show();
                 return;
             }
+
 
             // Show loading dialog
             ProgressDialog progressDialog = new ProgressDialog(Checkout.this);

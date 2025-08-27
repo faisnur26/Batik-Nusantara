@@ -48,9 +48,10 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.ViewHolder> 
         holder.tvQty.setText("" + orderItem.getQty());
         holder.tvOrderSubtotal.setText(String.format("Subtotal: Rp %,.0f", orderItem.getHargajual() * orderItem.getQty()));
 
-        // Load image using Glide
         Glide.with(holder.itemView.getContext())
                 .load(ServerAPI.BASE_URL_Image + orderItem.getFoto())
+                .placeholder(R.drawable.image_placeholder) // tampil saat loading
+                 // tampil jika gagal load
                 .into(holder.imgOrder);
 
         // Handle remove item click

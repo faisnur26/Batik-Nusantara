@@ -99,4 +99,16 @@ public interface RegisterAPI {
 
     @GET("get_order_detail.php")
     Call<OrderDetailApiResponse> getOrderDetail(@Query("order_id") int orderId);
+
+
+    @FormUrlEncoded
+    @POST("update_profile_checkout.php")
+    Call<ResponseBody> updateProfileCheckout(
+            @Field("email") String email,
+            @Field("nama") String nama,
+            @Field("alamat") String alamat,
+            @Field("telp") String telp,
+            @Field("kodepos") String kodepos
+    );
+
 }

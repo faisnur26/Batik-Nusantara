@@ -20,4 +20,10 @@
     <color name="colorInfo">#F4E3C9</color>
     <color name="colorGray">#9E9E9E</color>
     <color name="colorDivider">#E0E0E0</color>
+
+
+    <color name="brown">#8B4513</color>
+    <color name="brown_dark">#5D3A00</color>
+
+
 </resources>

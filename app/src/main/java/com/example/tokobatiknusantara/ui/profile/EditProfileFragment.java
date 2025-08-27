@@ -12,6 +12,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.widget.Toolbar;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -76,16 +77,22 @@ public class EditProfileFragment extends Fragment {
 
         getProfil(email);
 
+
+
+
         btnSubmit.setOnClickListener(v -> updateProfil());
 
         setHasOptionsMenu(true);
+
 
         if (requireActivity() instanceof AppCompatActivity) {
             ((AppCompatActivity) requireActivity()).getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         }
 
         return view;
+
     }
+
 
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
@@ -96,6 +103,7 @@ public class EditProfileFragment extends Fragment {
         }
         return super.onOptionsItemSelected(item);
     }
+
 
     private void updateProfil() {
         DataUser data = new DataUser();
@@ -199,13 +207,18 @@ public class EditProfileFragment extends Fragment {
     private String getValidString(JSONObject json, String key) {
         try {
             if (json.has(key) && !json.isNull(key)) {
-                return json.getString(key);
+                String value = json.getString(key);
+                if (value == null || value.equalsIgnoreCase("null")) {
+                    return "";
+                }
+                return value;
             }
         } catch (JSONException e) {
             e.printStackTrace();
         }
         return "";
     }
+
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
